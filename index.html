@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>neMAX | unofficial client modification</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -19,6 +20,7 @@
                         'fade-up': 'fadeUp 0.8s cubic-bezier(0.2, 0, 0.2, 1) forwards',
                         'reveal': 'reveal 1.2s cubic-bezier(0.77, 0, 0.175, 1) forwards',
                         'blink': 'blink 1s step-start infinite',
+                        'marquee': 'marquee 480s linear infinite',
                     },
                     keyframes: {
                         fadeUp: {
@@ -32,6 +34,10 @@
                         blink: {
                             '0%, 100%': { opacity: '1' },
                             '50%': { opacity: '0' },
+                        },
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-50%)' },
                         }
                     }
                 }
@@ -40,10 +46,14 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
+        * {
+            cursor: none !important;
+        }
+        
         body { 
             font-family: 'Inter', sans-serif; 
             overflow-x: hidden;
-            cursor: none; 
+            padding-bottom: 40px; 
         }        
         
         .noise {
@@ -89,7 +99,7 @@
         }
 
         @media (max-width: 768px) {
-            body { cursor: default; }
+            * { cursor: default !important; }
             .cursor-dot { display: none; }
         }
 
@@ -121,12 +131,18 @@
     <div class="cursor-dot"></div>
     <div class="noise"></div>
 
-    <nav class="fixed top-0 w-full p-6 flex justify-between items-center z-40 transition-colors duration-300">
+    <div id="progress-bar" class="fixed top-0 left-0 h-1 bg-black dark:bg-white z-[100] transition-all duration-150" style="width: 0%"></div>
+
+    <nav class="fixed top-0 w-full p-6 flex justify-between items-center z-40 transition-colors duration-300 mt-1">
         <div class="text-xl font-bold tracking-tighter opacity-0 animate-fade-up text-black dark:text-white" style="animation-delay: 0.1s;">neMAX/@nemax_mod</div>
         <button id="theme-toggle" class="group hover:opacity-70 transition-all uppercase text-xs font-bold tracking-widest border border-current px-4 py-2 opacity-0 animate-fade-up text-black dark:text-white" style="animation-delay: 0.2s;">
             <span class="inline-block group-active:rotate-180 transition-transform duration-500">сменить тему</span>
         </button>
     </nav>
+
+    <div class="fixed bottom-0 left-0 w-full bg-yellow-400 text-black border-t-2 border-black z-50 overflow-hidden whitespace-nowrap py-2 font-mono font-bold text-sm uppercase">
+        <div id="marquee-content" class="inline-block animate-marquee"></div>
+    </div>
 
     <main class="relative min-h-screen flex flex-col justify-center px-4 sm:px-12 pt-24 pb-20">
         
@@ -143,7 +159,7 @@
                 </h1>
             </div>
             
-            <div class="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-8 border-t-2 border-current pt-8 opacity-0" style="animation-delay: 0.4s;">
+            <div class="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-8 border-t-2 border-current pt-8 opacity-0 animate-fade-up" style="animation-delay: 0.4s;">
                 <div class="max-w-xl">
                     <p class="text-2xl sm:text-4xl font-medium leading-tight mb-6">
                         модификация для <br>
@@ -161,14 +177,14 @@
         </div>
     </main>
 
-    <section class="mt-20 px-4 sm:px-12 opacity-0" style="animation-delay: 0.6s;">
+    <section class="mt-20 px-4 sm:px-12 opacity-0 animate-fade-up" style="animation-delay: 0.6s;">
         <div class="max-w-7xl mx-auto border-t-2 border-current pt-8">
             <h3 class="font-mono text-sm uppercase tracking-widest mb-8 flex items-center gap-2">
                 <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
                 legal agreement / юридическая информация
             </h3>
             
-            <div class="legal-desc font-mono text-[11px] sm:text-xs leading-relaxed text-gray-700 dark:text-gray-400 columns-1 md:columns-2 gap-12 space-y-6">
+            <div class="legal-desc font-mono text-[11px] sm:text-xs leading-relaxed text-gray-700 dark:text-gray-400 columns-1 md:columns-2 gap-12 space-y-6 mb-8">
                 
                 <div class="break-inside-avoid border-l-2 border-current pl-4 hover:border-blue-500 transition-colors">
                     <strong class="section-title text-black dark:text-white block mb-2 uppercase font-black tracking-tighter text-sm">1. Статус и Владение</strong>
@@ -193,11 +209,245 @@
                     </div>
                 </div>
             </div>
+
+            <div class="mt-8 border-2 border-dashed border-gray-400 dark:border-gray-600 p-6 font-mono text-xs text-gray-600 dark:text-gray-400">
+                <p class="uppercase font-bold mb-2 text-black dark:text-white">[ > ] Сообщение для ООО «Коммуникационные платформы»:</p>
+                <p>
+                    Ребят, мы тут без негатива. Ваши чувства задевать не хотим и бизнес ломать не собираемся. 
+                    Просто знаете, какая ситуация: люди боятся вашим софтом пользоваться. Не потому что он плохой — а потому что все думают, что за ними следят, что данные собираются, что это какая-то слежка. 
+                    Мы просто показываем людям, что можно доверять отечественному софту, что тут нет никакой "большой братской" темы. Делаем прозрачнее, чтобы люди перестали параноить и начали реально пользоваться. Это же в ваших интересах тоже, правда? Мир? ✌️
+                </p>
+            </div>
         </div>
     </section>
 
-    <footer class="px-6 py-12 border-t border-gray-200 dark:border-gray-800 mt-20 opacity-60 font-mono text-xs flex justify-between items-center">
-        <div>@nemax_mod // 2025</div>
+    <section class="mt-20 px-4 sm:px-12 opacity-0 animate-fade-up" style="animation-delay: 0.8s;">
+        <div class="max-w-5xl mx-auto border-t-2 border-current pt-8">
+            <h3 class="font-mono text-sm uppercase tracking-widest mb-8 flex items-center gap-2">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                FAQ / частые вопросы
+            </h3>
+            
+            <div class="space-y-4 font-mono text-sm">
+                <details class="border-2 border-current p-4 hover:bg-gray-50 dark:hover:bg-neutral-900 transition-colors">
+                    <summary class="font-bold uppercase tracking-wide select-none">Для каких платформ доступен neMAX?</summary>
+                    <p class="mt-4 pl-4 border-l-2 border-current opacity-80">
+                        <strong>Только для Android.</strong> iOS-версии не будет из-за закрытости экосистемы Apple и сложностей с распространением модифицированных приложений вне App Store.
+                    </p>
+                </details>
+
+                <details class="border-2 border-current p-4 hover:bg-gray-50 dark:hover:bg-neutral-900 transition-colors">
+                    <summary class="font-bold uppercase tracking-wide select-none">Безопасно ли использовать neMAX?</summary>
+                    <p class="mt-4 pl-4 border-l-2 border-current opacity-80">
+                        Да. Мы только <strong>удаляем</strong> лишнее. Все сообщения идут через официальные сервера MAX от ООО «Коммуникационные платформы» и используемые ООО «Коммуникационные платформы» в MAX сервисы. Никакие данные не перехватываются и не отправляются третьим лицам.
+                    </p>
+                </details>
+
+                <details class="border-2 border-current p-4 hover:bg-gray-50 dark:hover:bg-neutral-900 transition-colors">
+                    <summary class="font-bold uppercase tracking-wide select-none">Могу ли я творить противозаконную чушь через neMAX?</summary>
+                    <p class="mt-4 pl-4 border-l-2 border-current opacity-80">
+                        <strong>Нет.</strong> Все сообщения по-прежнему проходят через официальные сервера MAX. Мы не контролируем серверную часть и не можем обойти никакие меры безопасности или модерацию. Если что-то запрещено в оригинальном MAX — оно запрещено и у нас.
+                    </p>
+                </details>
+
+                <details class="border-2 border-current p-4 hover:bg-gray-50 dark:hover:bg-neutral-900 transition-colors">
+                    <summary class="font-bold uppercase tracking-wide select-none">Могут ли меня заблокировать за использование мода?</summary>
+                    <p class="mt-4 pl-4 border-l-2 border-current opacity-80">
+                        Технически возможно, но маловероятно. Мы не меняем протоколы связи и не эмулируем поведение, которое могло бы вызвать подозрения у сервера. Тысячи пользователей уже используют neMAX без проблем.
+                    </p>
+                </details>
+
+                <details class="border-2 border-current p-4 hover:bg-gray-50 dark:hover:bg-neutral-900 transition-colors">
+                    <summary class="font-bold uppercase tracking-wide select-none">Чем neMAX лучше оригинального MAX?</summary>
+                    <p class="mt-4 pl-4 border-l-2 border-current opacity-80">
+                        • Отключена аналитика и отслеживание<br>
+                        • Минимум разрешений<br>
+                        • Новые фичи (антиудаленка и др.)<br>
+                    </p>
+                </details>
+
+                <details class="border-2 border-current p-4 hover:bg-gray-50 dark:hover:bg-neutral-900 transition-colors">
+                    <summary class="font-bold uppercase tracking-wide select-none">Как установить neMAX?</summary>
+                    <p class="mt-4 pl-4 border-l-2 border-current opacity-80">
+                        Скачайте APK из нашего Telegram-канала, разрешите установку из неизвестных источников в настройках Android, установите приложение. Перед установкой рекомендуем удалить оригинальный MAX.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <section class="mt-20 px-4 sm:px-12 opacity-0 animate-fade-up" style="animation-delay: 1s;">
+        <div class="max-w-5xl mx-auto border-t-2 border-current pt-8">
+            <h3 class="font-mono text-sm uppercase tracking-widest mb-8 flex items-center gap-2">
+                <span class="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></span>
+                ROADMAP / путь в никуда
+            </h3>
+            
+            <div class="relative">
+                <div class="absolute left-0 top-0 bottom-0 w-0.5 bg-gradient-to-b from-green-500 via-blue-500 to-transparent"></div>
+                
+                <div class="space-y-6 pl-8">
+                    <div class="relative">
+                        <div class="absolute -left-[33px] top-2 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-black"></div>
+                        <div class="border-2 border-green-500 bg-green-500/5 p-4">
+                            <div class="font-bold font-mono text-sm mb-2 flex items-center gap-2">
+                                <span class="text-green-500">✓</span> Этап 1: Базовая деконструкция
+                            </div>
+                            <p class="text-sm opacity-80 font-mono">Удалена встроенная аналитика, телеметрия и трекинг. Вырезаны модули отслеживания активности пользователя.</p>
+                            <span class="text-xs opacity-50 font-mono">[ COMPLETED • Q3 2025 ]</span>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[33px] top-2 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-black"></div>
+                        <div class="border-2 border-green-500 bg-green-500/5 p-4">
+                            <div class="font-bold font-mono text-sm mb-2 flex items-center gap-2">
+                                <span class="text-green-500">✓</span> Этап 2: Оптимизация разрешений
+                            </div>
+                            <p class="text-sm opacity-80 font-mono">Подрезаны лишние системные разрешения. Оставлено только необходимое для работы мессенджера.</p>
+                            <span class="text-xs opacity-50 font-mono">[ COMPLETED • Q4 2025 ]</span>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[33px] top-2 w-3 h-3 bg-blue-500 rounded-full border-2 border-white dark:border-black animate-pulse"></div>
+                        <div class="border-2 border-blue-500 bg-blue-500/5 p-4">
+                            <div class="font-bold font-mono text-sm mb-2 flex items-center gap-2">
+                                <span class="text-blue-500">⟳</span> Этап 3: Антиудаленка
+                            </div>
+                            <p class="text-sm opacity-80 font-mono">Реализовано сохранение удалённых собеседником сообщений. Теперь вы видите всю историю переписки.</p>
+                            <span class="text-xs opacity-50 font-mono">[ IN PROGRESS • Q1 2026 ]</span>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[33px] top-2 w-3 h-3 bg-gray-400 dark:bg-gray-600 rounded-full border-2 border-white dark:border-black"></div>
+                        <div class="border-2 border-dashed border-gray-400 dark:border-gray-600 p-4 opacity-50">
+                            <div class="font-bold font-mono text-sm mb-2">Этап 4: ???</div>
+                            <p class="text-sm font-mono">Здесь могла быть ваша идея. Пишите в ТГ что хотите видеть в моде.</p>
+                            <span class="text-xs opacity-50 font-mono">[ PENDING • ∞ ]</span>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[33px] top-2 w-3 h-3 bg-gray-400 dark:bg-gray-600 rounded-full border-2 border-white dark:border-black"></div>
+                        <div class="border-2 border-dashed border-gray-400 dark:border-gray-600 p-4 opacity-30">
+                            <div class="font-bold font-mono text-sm mb-2">Этап 5: Космические технологии</div>
+                            <p class="text-sm font-mono">Или нет. Кто знает. Может быть добавим поддержку квантовых чатов через черные дыры.</p>
+                            <span class="text-xs opacity-50 font-mono">[ MAYBE • 2077 ]</span>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[33px] top-2 w-3 h-3 bg-gray-300 dark:bg-gray-700 rounded-full border-2 border-white dark:border-black"></div>
+                        <div class="border-2 border-dashed border-gray-300 dark:border-gray-700 p-4 opacity-20">
+                            <div class="font-bold font-mono text-sm mb-2">Этап ∞: Бесконечность</div>
+                            <p class="text-sm font-mono italic">void... void... void...</p>
+                            <span class="text-xs opacity-50 font-mono">[ NEVER • ∞∞∞ ]</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-gray-100 dark:bg-neutral-900 border-l-4 border-purple-500 font-mono text-xs">
+                    <p class="opacity-70"><strong>Хотите видеть что-то в роадмапе?</strong> Пишите идеи в наш Telegram. Лучшие предложения добавим в разработку.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mt-20 px-4 sm:px-12 opacity-0 animate-fade-up" style="animation-delay: 1.2s;">
+        <div class="max-w-6xl mx-auto border-t-2 border-current pt-8">
+            <h3 class="font-mono text-sm uppercase tracking-widest mb-12 flex items-center gap-2">
+                <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+                team / команда
+            </h3>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10">
+
+                <div class="hidden md:flex border-2 border-dashed border-current p-6 opacity-20 max-w-[220px] w-full flex-col items-center text-center select-none">
+                    <div class="w-16 h-16 mb-4 bg-black dark:bg-white opacity-40 relative overflow-hidden">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <circle cx="50" cy="35" r="15" fill="currentColor" class="text-white dark:text-black"/>
+                            <path d="M 25 70 Q 50 55 75 70 L 75 100 L 25 100 Z" fill="currentColor" class="text-white dark:text-black"/>
+                        </svg>
+                    </div>
+                    <div class="font-mono text-lg mb-2">...</div>
+                    <div class="font-mono text-[10px] uppercase tracking-tighter">...</div>
+                </div>
+
+                <div class="border-2 border-current p-8 hover:translate-y-[-4px] transition-transform duration-300 max-w-sm w-full flex flex-col items-center text-center bg-white dark:bg-black z-10 shadow-[0_10px_0_0_rgba(0,0,0,0.05)] dark:shadow-[0_10px_0_0_rgba(255,255,255,0.05)]">
+                    <div class="w-24 h-24 mb-6 bg-black dark:bg-white relative overflow-hidden">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <circle cx="50" cy="35" r="15" fill="currentColor" class="text-white dark:text-black"/>
+                            <path d="M 25 70 Q 50 55 75 70 L 75 100 L 25 100 Z" fill="currentColor" class="text-white dark:text-black"/>
+                        </svg>
+                    </div>
+                    <h4 class="font-bold font-mono text-xl mb-4 uppercase tracking-wider">nemax_dev</h4>
+                    <p class="text-xs font-mono opacity-70 leading-relaxed">
+                        Главный разработчик • Декомпиляция и модификация APK • Безопасность • Анализ разрешений и аналитики • Дизайн и коммуникация • Сайт и telegram канал
+                    </p>
+                </div>
+
+                <div class="hidden md:flex border-2 border-dashed border-current p-6 opacity-20 max-w-[220px] w-full flex-col items-center text-center select-none">
+                    <div class="w-16 h-16 mb-4 bg-black dark:bg-white opacity-40 relative overflow-hidden">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <circle cx="50" cy="35" r="15" fill="currentColor" class="text-white dark:text-black"/>
+                            <path d="M 25 70 Q 50 55 75 70 L 75 100 L 25 100 Z" fill="currentColor" class="text-white dark:text-black"/>
+                        </svg>
+                    </div>
+                    <div class="font-mono text-lg mb-2">...</div>
+                    <div class="font-mono text-[10px] uppercase tracking-tighter">...</div>
+                </div>
+
+            </div>
+
+            <div class="mt-12 text-center font-mono text-xs opacity-60">
+                <p>Все участники команды работают анонимно и на некоммерческой основе</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="mt-20 px-4 sm:px-12 opacity-0 animate-fade-up" style="animation-delay: 1.4s;">
+        <div class="max-w-4xl mx-auto border-t-2 border-current pt-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="border-2 border-current p-8 hover:bg-gray-50 dark:hover:bg-neutral-900 transition-colors">
+                    <h3 class="font-mono text-sm uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
+                        Дней без блокировки
+                    </h3>
+                    <div class="text-center">
+                        <div id="days-counter" class="text-6xl font-black font-mono mb-4">0</div>
+                        <p class="text-xs font-mono opacity-60">С 8 сентября 2025 года</p>
+                        <div class="mt-4 text-xs font-mono opacity-40">
+                            <p>Последняя проверка: <span id="last-check">только что</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-2 border-current p-8 bg-gradient-to-br from-green-500/5 to-blue-500/5">
+                    <h3 class="font-mono text-sm uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        Поддержать проект
+                    </h3>
+                    <p class="text-sm font-mono mb-6 opacity-80">
+                        Проект полностью некоммерческий, но вы можете поддержать разработку донатом. Все средства идут на хостинг и кофе разработчику.
+                    </p>
+                    <a href="https://pay.cloudtips.ru/p/fe3fd493" target="_blank" class="btn-brutal w-full inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white bg-black dark:bg-white dark:text-black rounded-none border-2 border-black dark:border-white">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/>
+                        </svg>
+                        Поддержать донатом
+                    </a>
+                    <div class="mt-4 text-xs font-mono opacity-60 text-center">
+                        <p>Принимаем: денюшки</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="px-6 py-12 border-t border-gray-200 dark:border-gray-800 mt-20 opacity-60 font-mono text-xs flex justify-between items-center mb-8">
+        <div>@nemax_mod // 2026</div>
         <div class="flex gap-4 uppercase">
             <a href="https://github.com/nemax-dev" class="hover:underline hover:translate-x-1 transition-transform duration-150">Github</a>
             <a href="https://nemax_mod.t.me" class="hover:underline hover:translate-x-1 transition-transform duration-150">Telegram</a>
@@ -229,6 +479,79 @@
             cursorDot.style.top = e.clientY + 'px';
         });
 
+        const marqueeMessages = [
+            "ВНИМАНИЕ! Из-за цензуры и ужесточения правил в зоне .ru сайт может быть заблокирован в любой момент. Подпишитесь на наш ТГ!",
+            "Если ваш тостер начал отправлять сообщения в MAX — это не баг, это фича",
+            "Сайт может быть заблокирован любой момент. Следите за обновлениями в Telegram",
+            "Помните: ctrl+Z не работает в реальной жизни, но работает в коде",
+            "neMAX: когда приватность важнее, чем красивая иконка на главном экране",
+            "При блокировке домена новые версии будут только в Telegram",
+            "Случайность — это когда вы не знаете алгоритм",
+            "Скорость света: 299792 км/с. Скорость интернета: зависит от настроения провайдера",
+            "Добавьте наш ТГ канал в избранное — это важно",
+            "Лучший способ предсказать будущее — изобрести его. Или просто прочитать логи",
+            "Дизайн делался по принципу: сначала работа, потом красота. Красота где-то на версии 5.0",
+            "Цензура в .ru зоне усиливается. Будьте с нами в Telegram",
+            "Разработчик neMAX: превращает кофе в код с 2024 года",
+            "Мы не собираем данные. Серьёзно. Вы нам просто не интересны. Без обид",
+            "Важное напоминание: подпишитесь на ТГ до блокировки",
+            "Код пишется лучше всего в 3 часа ночи под LoFi плейлист",
+            "Оптимизация: когда программа работает быстрее, но ты уже не помнишь как это работает",
+            "Держите связь через Telegram — это наш основной канал",
+            "neMAX: мод, который не стыдно показать знакомым программистам",
+            "В коде есть квантовая суперпозиция: он одновременно работает и не работает, пока кто-то не посмотрит в логи",
+            "Блокировки неизбежны. Telegram неизбежен. Подписка на ТГ — разумна",
+            "Комментарии в коде — это как диалоги с будущим собой, который тебя возненавидит",
+            "Антиудаленка: потому что правда должна всплывать наружу",
+            "В параллельной вселенной этот мод пишет сам себя. Здесь — пока что нет",
+            "Если смартфон нагревается от MAX — это не дефект батареи, это особенности оригинала",
+            "Разработка ведётся на машине времени. К сожалению, она едет только вперёд",
+            "Синтаксические ошибки — это способ компилятора выразить свои чувства",
+            "В альтернативной реальности багов нет. Но там нет и кода",
+            "Закон Мёрфи в программировании: если код может сломаться, он сломается в продакшене",
+            "Нейросеть написала бы это лучше. Но мы люди, мы делаем это с душой",
+            "Бинарное дерево упало в лесу. Никто не услышал, потому что все спали в 3 часа ночи",
+            "Recursion: см. Recursion",
+            "404: Шутка не найдена. Или найдена? Квантовое состояние юмора",
+            "Сегодня код компилируется с первого раза. Что-то пошло не так",
+            "Программист — это человек, который решает проблемы, о существовании которых вы не знали, способами, которые вы не понимаете",
+            "Есть 10 типов людей: те, кто понимает двоичный код, и те, кто нет",
+            "RAM — это как деньги: её всегда мало, даже если купил больше",
+            "Облачные технологии — это когда ваши данные хранятся на чужом компьютере",
+            "Единственная константа в разработке — это изменения",
+            "Самая опасная фраза в программировании: А что если мы просто...",
+            "Баги превращаются в фичи на скорости света в корпоративной среде",
+            "Нет, мы не можем просто взять и добавить кнопку. Это займёт 3 недели",
+            "Git commit: Исправил баг. Добавил три новых",
+            "Переменная названа data потому что фантазия закончилась на букве d",
+            "Работает на моей машине — самая страшная фраза в разработке",
+            "Legacy код — это код, который работает, и никто не знает почему",
+            "Тестирование — это искусство находить баги. Продакшн — их естественная среда обитания",
+            "Пользователи найдут способы сломать приложение, о которых вы даже не думали",
+            "Хороший код — это код, который вы можете прочитать через год и не прослезиться",
+            "Рефакторинг — это переписывание кода так, чтобы он делал то же самое, но красивее",
+            "Stack Overflow знает о вашем коде больше, чем вы сами",
+            "Каждый разработчик когда-то случайно коммитил пароли в публичный репозиторий",
+            "Магические числа в коде — это послания от прошлого себя будущему себе",
+            "В каждом проекте есть функция, которую все боятся трогать. Обычно их несколько",
+            "Deadline — это звук приближающихся шагов неизбежности",
+            "Кофе — это компилированная версия сна",
+            "Rubber duck debugging: объясняешь код утке, утка молчит, но ты находишь баг"
+        ];
+
+        const marqueeContainer = document.getElementById('marquee-content');
+        
+        function createMarquee() {
+            let fullText = '';
+            marqueeMessages.forEach(msg => {
+                fullText += msg + ' &nbsp;&nbsp;&nbsp; /// &nbsp;&nbsp;&nbsp; ';
+            });
+            fullText = fullText + fullText;
+            marqueeContainer.innerHTML = `<a href="https://nemax_mod.t.me" class="hover:underline">${fullText}</a>`;
+        }
+        
+        createMarquee();
+
         const listContainer = document.getElementById('typewriter-list');
         const items = [
             "отключение аналитики",
@@ -248,7 +571,7 @@
                     
                     if (charIndex === 0) {
                         const newListItem = document.createElement('li');
-                        newListItem.classList.add('flex', 'items-center', 'gap-2', 'hover:translate-x-2', 'transition-transform', 'cursor-default');
+                        newListItem.classList.add('flex', 'items-center', 'gap-2', 'hover:translate-x-2', 'transition-transform');
                         listContainer.appendChild(newListItem);
                         currentItem = newListItem;
                     }
@@ -270,26 +593,56 @@
         
         setTimeout(typeWriter, 500); 
 
-        const mainContent = document.querySelector('main .mt-8');
-        mainContent.style.opacity = "0"; 
-        
-        setTimeout(() => {
-            mainContent.classList.add('animate-fade-up');
-        }, 500);
-
         const observerOptions = { threshold: 0.1 };
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('animate-fade-up');
                     entry.target.style.opacity = "1";
-                    observer.unobserve(entry.target); 
                 }
             });
         }, observerOptions);
 
         document.querySelectorAll('section').forEach(el => observer.observe(el));
+
+        // Прогресс-бар скролла
+        function updateProgressBar() {
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight - windowHeight;
+            const scrolled = window.scrollY;
+            const progress = (scrolled / documentHeight) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+        }
+
+        window.addEventListener('scroll', updateProgressBar);
+        window.addEventListener('resize', updateProgressBar);
+        updateProgressBar();
+
+        // Счётчик дней без блокировки
+        function updateDaysCounter() {
+            const startDate = new Date('2025-09-08');
+            const today = new Date();
+            const diffTime = Math.abs(today - startDate);
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            
+            const counterElement = document.getElementById('days-counter');
+            const targetDays = diffDays;
+            let currentDays = 0;
+            
+            const interval = setInterval(() => {
+                if (currentDays < targetDays) {
+                    currentDays++;
+                    counterElement.textContent = currentDays;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 30);
+
+            const now = new Date();
+            const timeString = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('last-check').textContent = timeString;
+        }
+
+        setTimeout(updateDaysCounter, 1000);
     </script>
 </body>
-
 </html>
